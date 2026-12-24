@@ -1,0 +1,20 @@
+Ознака,Опис українською,Тип,Унікальних значень,Діапазон / Приклад
+tenure,Стаж клієнта (міс.),Числова (неперервна),73,0.0 – 72.0
+MonthlyCharges,Щомісячний платіж ($),Числова (неперервна),1585,18.2 – 118.8
+TotalCharges,Загальні витрати ($),Числова (неперервна),6531,0.0 – 8684.8
+gender,Стать,Бінарна,2,"Female, Male"
+SeniorCitizen,Особа старшого віку (65+),Бінарна,2,"No, Yes"
+Partner,Наявність партнера,Бінарна,2,"No, Yes"
+Dependents,Наявність утриманців,Бінарна,2,"No, Yes"
+PhoneService,Телефонний зв'язок,Бінарна,2,"No, Yes"
+MultipleLines,Кілька ліній зв'язку,Категоріальна (3 рівні),3,"No, No phone service, Yes"
+InternetService,Тип інтернету,Категоріальна (3 рівні),3,"DSL, Fiber optic, No"
+OnlineSecurity,Онлайн-безпека,Категоріальна (3 рівні),3,"No, No internet service, Yes"
+OnlineBackup,Хмарне резервування,Категоріальна (3 рівні),3,"No, No internet service, Yes"
+DeviceProtection,Захист пристроїв,Категоріальна (3 рівні),3,"No, No internet service, Yes"
+TechSupport,Технічна підтримка,Категоріальна (3 рівні),3,"No, No internet service, Yes"
+StreamingTV,Стримінг ТБ,Категоріальна (3 рівні),3,"No, No internet service, Yes"
+StreamingMovies,Стримінг фільмів,Категоріальна (3 рівні),3,"No, No internet service, Yes"
+Contract,Тип контракту,Категоріальна (3 рівні),3,"Month-to-month, One year, Two year"
+PaperlessBilling,Безпаперовий білінг,Бінарна,2,"No, Yes"
+PaymentMethod,Спосіб оплати,Категоріальна (4 рівні),4,"Bank transfer (automatic), Credit card (automatic), Electronic check ..."

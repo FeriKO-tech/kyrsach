@@ -1,0 +1,21 @@
+feature,feature_ua,category,count,churn_count,churn_rate_pct,chi2_p_value
+Contract,Тип контракту,Month-to-month,3875,1655,42.71,5.863038300673391e-258
+Contract,Тип контракту,One year,1473,166,11.27,5.863038300673391e-258
+Contract,Тип контракту,Two year,1695,48,2.83,5.863038300673391e-258
+InternetService,Тип інтернету,DSL,2421,459,18.96,9.571788222840544e-160
+InternetService,Тип інтернету,Fiber optic,3096,1297,41.89,9.571788222840544e-160
+InternetService,Тип інтернету,No,1526,113,7.4,9.571788222840544e-160
+PaymentMethod,Спосіб оплати,Bank transfer (automatic),1544,258,16.71,3.6823546520097993e-140
+PaymentMethod,Спосіб оплати,Credit card (automatic),1522,232,15.24,3.6823546520097993e-140
+PaymentMethod,Спосіб оплати,Electronic check,2365,1071,45.29,3.6823546520097993e-140
+PaymentMethod,Спосіб оплати,Mailed check,1612,308,19.11,3.6823546520097993e-140
+TechSupport,Технічна підтримка,No,3473,1446,41.64,1.4430840279998987e-180
+TechSupport,Технічна підтримка,No internet service,1526,113,7.4,1.4430840279998987e-180
+TechSupport,Технічна підтримка,Yes,2044,310,15.17,1.4430840279998987e-180
+OnlineSecurity,Онлайн-безпека,No,3498,1461,41.77,2.661149635176552e-185
+OnlineSecurity,Онлайн-безпека,No internet service,1526,113,7.4,2.661149635176552e-185
+OnlineSecurity,Онлайн-безпека,Yes,2019,295,14.61,2.661149635176552e-185
+PaperlessBilling,Безпаперовий білінг,No,2872,469,16.33,4.073354668665985e-58
+PaperlessBilling,Безпаперовий білінг,Yes,4171,1400,33.57,4.073354668665985e-58
+SeniorCitizen,Особа старшого віку (65+),No,5901,1393,23.61,1.510066805092378e-36
+SeniorCitizen,Особа старшого віку (65+),Yes,1142,476,41.68,1.510066805092378e-36

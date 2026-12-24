@@ -1,0 +1,8 @@
+metric,statistic,p_value,significant_005,mean_diff_lr_minus_rf,std_diff,better_model
+roc_auc,34.0,0.151428,False,-0.0019,0.0049,random_forest
+pr_auc,33.0,0.135376,False,-0.0047,0.0105,random_forest
+f1,13.0,0.005371,True,0.0257,0.0251,logistic_regression
+recall,0.0,0.000647,True,0.0488,0.0335,logistic_regression
+precision,11.0,0.003357,True,-0.0138,0.0133,random_forest
+balanced_accuracy,10.0,0.002625,True,0.017,0.0157,logistic_regression
+brier_score,43.0,0.359131,False,0.0005,0.0019,random_forest

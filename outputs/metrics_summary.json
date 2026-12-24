@@ -1,0 +1,2111 @@
+{
+  "metadata": {
+    "project": "Прогнозування відтоку клієнтів: логістична регресія проти Random Forest із звітом про інтерпретованість",
+    "author": "Сехін Нікіта Сергійович",
+    "group": "241",
+    "institution": "Військовий інститут телекомунікацій та інформатизації імені Героїв Крут",
+    "year": 2026,
+    "random_state": 42,
+    "runtime_seconds": 201.02
+  },
+  "data": {
+    "dataset_name": "IBM Telco Customer Churn",
+    "source": "IBM Sample Data Sets / Public Telco Customer Churn CSV",
+    "n_rows_raw": 7043,
+    "n_cols_raw": 21,
+    "n_rows_clean": 7043,
+    "n_features_total": 19,
+    "n_numeric_features": 3,
+    "n_categorical_features": 16,
+    "numeric_features": [
+      "tenure",
+      "MonthlyCharges",
+      "TotalCharges"
+    ],
+    "categorical_features": [
+      "gender",
+      "SeniorCitizen",
+      "Partner",
+      "Dependents",
+      "PhoneService",
+      "MultipleLines",
+      "InternetService",
+      "OnlineSecurity",
+      "OnlineBackup",
+      "DeviceProtection",
+      "TechSupport",
+      "StreamingTV",
+      "StreamingMovies",
+      "Contract",
+      "PaperlessBilling",
+      "PaymentMethod"
+    ],
+    "duplicate_ids": 0,
+    "duplicate_rows": 0,
+    "n_blank_total_charges_raw": 11,
+    "n_tenure_zero": 11,
+    "n_blank_and_tenure_zero": 11,
+    "remaining_missing_after_clean": 0,
+    "n_churn": 1869,
+    "n_retained": 5174,
+    "churn_rate": 0.26537,
+    "churn_rate_pct": 26.54,
+    "retained_rate_pct": 73.46,
+    "imbalance_ratio": 2.7683
+  },
+  "eda": {
+    "numeric_summary": {
+      "tenure": {
+        "feature": "tenure",
+        "feature_ua": "Стаж клієнта (міс.)",
+        "mean_all": 32.37,
+        "std_all": 24.56,
+        "median_all": 29.0,
+        "min_all": 0.0,
+        "max_all": 72.0,
+        "mean_retained": 37.57,
+        "median_retained": 38.0,
+        "mean_churn": 17.98,
+        "median_churn": 10.0,
+        "mannwhitney_u": 7154668.0,
+        "mannwhitney_p": 2.419635517951866e-208
+      },
+      "MonthlyCharges": {
+        "feature": "MonthlyCharges",
+        "feature_ua": "Щомісячний платіж ($)",
+        "mean_all": 64.76,
+        "std_all": 30.09,
+        "median_all": 70.35,
+        "min_all": 18.25,
+        "max_all": 118.75,
+        "mean_retained": 61.27,
+        "median_retained": 64.43,
+        "mean_churn": 74.44,
+        "median_churn": 79.65,
+        "mannwhitney_u": 3667080.5,
+        "mannwhitney_p": 3.311627651988585e-54
+      },
+      "TotalCharges": {
+        "feature": "TotalCharges",
+        "feature_ua": "Загальні витрати ($)",
+        "mean_all": 2279.73,
+        "std_all": 2266.79,
+        "median_all": 1394.55,
+        "min_all": 0.0,
+        "max_all": 8684.8,
+        "mean_retained": 2549.91,
+        "median_retained": 1679.53,
+        "mean_churn": 1531.8,
+        "median_churn": 703.55,
+        "mannwhitney_u": 6288982.0,
+        "mannwhitney_p": 5.685033866207314e-83
+      }
+    },
+    "categorical_churn_rates": {
+      "Contract": {
+        "chi2": 1184.6,
+        "p_value": 5.863038300673391e-258,
+        "categories": {
+          "Month-to-month": {
+            "count": 3875,
+            "churn_count": 1655,
+            "churn_rate_pct": 42.71
+          },
+          "One year": {
+            "count": 1473,
+            "churn_count": 166,
+            "churn_rate_pct": 11.27
+          },
+          "Two year": {
+            "count": 1695,
+            "churn_count": 48,
+            "churn_rate_pct": 2.83
+          }
+        }
+      },
+      "InternetService": {
+        "chi2": 732.31,
+        "p_value": 9.571788222840544e-160,
+        "categories": {
+          "DSL": {
+            "count": 2421,
+            "churn_count": 459,
+            "churn_rate_pct": 18.96
+          },
+          "Fiber optic": {
+            "count": 3096,
+            "churn_count": 1297,
+            "churn_rate_pct": 41.89
+          },
+          "No": {
+            "count": 1526,
+            "churn_count": 113,
+            "churn_rate_pct": 7.4
+          }
+        }
+      },
+      "PaymentMethod": {
+        "chi2": 648.14,
+        "p_value": 3.6823546520097993e-140,
+        "categories": {
+          "Bank transfer (automatic)": {
+            "count": 1544,
+            "churn_count": 258,
+            "churn_rate_pct": 16.71
+          },
+          "Credit card (automatic)": {
+            "count": 1522,
+            "churn_count": 232,
+            "churn_rate_pct": 15.24
+          },
+          "Electronic check": {
+            "count": 2365,
+            "churn_count": 1071,
+            "churn_rate_pct": 45.29
+          },
+          "Mailed check": {
+            "count": 1612,
+            "churn_count": 308,
+            "churn_rate_pct": 19.11
+          }
+        }
+      },
+      "TechSupport": {
+        "chi2": 828.2,
+        "p_value": 1.4430840279998987e-180,
+        "categories": {
+          "No": {
+            "count": 3473,
+            "churn_count": 1446,
+            "churn_rate_pct": 41.64
+          },
+          "No internet service": {
+            "count": 1526,
+            "churn_count": 113,
+            "churn_rate_pct": 7.4
+          },
+          "Yes": {
+            "count": 2044,
+            "churn_count": 310,
+            "churn_rate_pct": 15.17
+          }
+        }
+      },
+      "OnlineSecurity": {
+        "chi2": 850.0,
+        "p_value": 2.661149635176552e-185,
+        "categories": {
+          "No": {
+            "count": 3498,
+            "churn_count": 1461,
+            "churn_rate_pct": 41.77
+          },
+          "No internet service": {
+            "count": 1526,
+            "churn_count": 113,
+            "churn_rate_pct": 7.4
+          },
+          "Yes": {
+            "count": 2019,
+            "churn_count": 295,
+            "churn_rate_pct": 14.61
+          }
+        }
+      },
+      "PaperlessBilling": {
+        "chi2": 258.28,
+        "p_value": 4.073354668665985e-58,
+        "categories": {
+          "No": {
+            "count": 2872,
+            "churn_count": 469,
+            "churn_rate_pct": 16.33
+          },
+          "Yes": {
+            "count": 4171,
+            "churn_count": 1400,
+            "churn_rate_pct": 33.57
+          }
+        }
+      },
+      "SeniorCitizen": {
+        "chi2": 159.43,
+        "p_value": 1.510066805092378e-36,
+        "categories": {
+          "No": {
+            "count": 5901,
+            "churn_count": 1393,
+            "churn_rate_pct": 23.61
+          },
+          "Yes": {
+            "count": 1142,
+            "churn_count": 476,
+            "churn_rate_pct": 41.68
+          }
+        }
+      }
+    },
+    "figure": "fig_1_1_class_balance_eda.png"
+  },
+  "modeling": {
+    "split": {
+      "train_size": 5634,
+      "test_size": 1409,
+      "train_churn_count": 1495,
+      "test_churn_count": 374,
+      "train_churn_rate_pct": 26.54,
+      "test_churn_rate_pct": 26.54,
+      "n_encoded_features": 40,
+      "random_state": 42
+    },
+    "hyperparameters": {
+      "logistic_regression": {
+        "best_params": {
+          "C": 10.0,
+          "class_weight": null,
+          "l1_ratio": 0.0
+        },
+        "cv5_roc_auc": 0.8464,
+        "cv5_pr_auc": 0.6609
+      },
+      "random_forest": {
+        "best_params": {
+          "n_estimators": 300,
+          "min_samples_leaf": 2,
+          "max_features": 0.35,
+          "max_depth": 6,
+          "class_weight": null
+        },
+        "cv5_roc_auc": 0.8484,
+        "cv5_pr_auc": 0.6651
+      }
+    },
+    "thresholds": {
+      "fn_cost": 5.0,
+      "fp_cost": 1.0,
+      "logistic_regression": {
+        "default": 0.5,
+        "f1_optimal": 0.31,
+        "business_optimal": 0.165,
+        "oof_best_f1": 0.6379,
+        "oof_min_cost": 2382.0
+      },
+      "random_forest": {
+        "default": 0.5,
+        "f1_optimal": 0.33,
+        "business_optimal": 0.17,
+        "oof_best_f1": 0.6394,
+        "oof_min_cost": 2388.0
+      }
+    },
+    "test_metrics": {
+      "dummy_most_frequent": {
+        "threshold": 0.5,
+        "roc_auc": 0.5,
+        "pr_auc": 0.2654,
+        "f1": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "balanced_accuracy": 0.5,
+        "accuracy": 0.7346,
+        "brier_score": 0.2654,
+        "ece": 0.2654,
+        "tn": 1035,
+        "fp": 0,
+        "fn": 374,
+        "tp": 0,
+        "business_cost": 1870.0,
+        "cost_per_customer": 1.3272,
+        "cost_saving_vs_no_action_pct": 0.0
+      },
+      "dummy_stratified": {
+        "threshold": 0.5,
+        "roc_auc": 0.5163,
+        "pr_auc": 0.2723,
+        "f1": 0.2903,
+        "recall": 0.2914,
+        "precision": 0.2891,
+        "balanced_accuracy": 0.5163,
+        "accuracy": 0.6217,
+        "brier_score": 0.3783,
+        "ece": 0.3783,
+        "tn": 767,
+        "fp": 268,
+        "fn": 265,
+        "tp": 109,
+        "business_cost": 1593.0,
+        "cost_per_customer": 1.1306,
+        "cost_saving_vs_no_action_pct": 14.81
+      },
+      "logistic_regression": {
+        "default_050": {
+          "threshold": 0.5,
+          "roc_auc": 0.8413,
+          "pr_auc": 0.6283,
+          "f1": 0.6032,
+          "recall": 0.5588,
+          "precision": 0.6552,
+          "balanced_accuracy": 0.7263,
+          "accuracy": 0.8048,
+          "brier_score": 0.1385,
+          "ece": 0.0258,
+          "tn": 925,
+          "fp": 110,
+          "fn": 165,
+          "tp": 209,
+          "business_cost": 935.0,
+          "cost_per_customer": 0.6636,
+          "cost_saving_vs_no_action_pct": 50.0
+        },
+        "f1_optimal": {
+          "threshold": 0.31,
+          "roc_auc": 0.8413,
+          "pr_auc": 0.6283,
+          "f1": 0.6122,
+          "recall": 0.7406,
+          "precision": 0.5217,
+          "balanced_accuracy": 0.7476,
+          "accuracy": 0.7509,
+          "brier_score": 0.1385,
+          "ece": 0.0258,
+          "tn": 781,
+          "fp": 254,
+          "fn": 97,
+          "tp": 277,
+          "business_cost": 739.0,
+          "cost_per_customer": 0.5245,
+          "cost_saving_vs_no_action_pct": 60.48
+        },
+        "business_optimal": {
+          "threshold": 0.165,
+          "roc_auc": 0.8413,
+          "pr_auc": 0.6283,
+          "f1": 0.598,
+          "recall": 0.9011,
+          "precision": 0.4475,
+          "balanced_accuracy": 0.7496,
+          "accuracy": 0.6785,
+          "brier_score": 0.1385,
+          "ece": 0.0258,
+          "tn": 619,
+          "fp": 416,
+          "fn": 37,
+          "tp": 337,
+          "business_cost": 601.0,
+          "cost_per_customer": 0.4265,
+          "cost_saving_vs_no_action_pct": 67.86
+        }
+      },
+      "random_forest": {
+        "default_050": {
+          "threshold": 0.5,
+          "roc_auc": 0.8437,
+          "pr_auc": 0.6568,
+          "f1": 0.5814,
+          "recall": 0.5107,
+          "precision": 0.6749,
+          "balanced_accuracy": 0.7109,
+          "accuracy": 0.8048,
+          "brier_score": 0.1362,
+          "ece": 0.0253,
+          "tn": 943,
+          "fp": 92,
+          "fn": 183,
+          "tp": 191,
+          "business_cost": 1007.0,
+          "cost_per_customer": 0.7147,
+          "cost_saving_vs_no_action_pct": 46.15
+        },
+        "f1_optimal": {
+          "threshold": 0.33,
+          "roc_auc": 0.8437,
+          "pr_auc": 0.6568,
+          "f1": 0.6379,
+          "recall": 0.7513,
+          "precision": 0.5542,
+          "balanced_accuracy": 0.7665,
+          "accuracy": 0.7736,
+          "brier_score": 0.1362,
+          "ece": 0.0253,
+          "tn": 809,
+          "fp": 226,
+          "fn": 93,
+          "tp": 281,
+          "business_cost": 691.0,
+          "cost_per_customer": 0.4904,
+          "cost_saving_vs_no_action_pct": 63.05
+        },
+        "business_optimal": {
+          "threshold": 0.17,
+          "roc_auc": 0.8437,
+          "pr_auc": 0.6568,
+          "f1": 0.5913,
+          "recall": 0.8877,
+          "precision": 0.4433,
+          "balanced_accuracy": 0.7424,
+          "accuracy": 0.6742,
+          "brier_score": 0.1362,
+          "ece": 0.0253,
+          "tn": 618,
+          "fp": 417,
+          "fn": 42,
+          "tp": 332,
+          "business_cost": 627.0,
+          "cost_per_customer": 0.445,
+          "cost_saving_vs_no_action_pct": 66.47
+        }
+      }
+    },
+    "gains_vs_dummy_stratified": {
+      "logistic_regression": {
+        "roc_auc_abs_delta": 0.325,
+        "roc_auc_rel_pct": 62.95,
+        "pr_auc_abs_delta": 0.356,
+        "pr_auc_rel_pct": 130.74,
+        "f1_abs_delta": 0.3219,
+        "f1_rel_pct": 110.89,
+        "brier_abs_delta": -0.2398
+      },
+      "random_forest": {
+        "roc_auc_abs_delta": 0.3274,
+        "roc_auc_rel_pct": 63.41,
+        "pr_auc_abs_delta": 0.3845,
+        "pr_auc_rel_pct": 141.2,
+        "f1_abs_delta": 0.3476,
+        "f1_rel_pct": 119.74,
+        "brier_abs_delta": -0.2421
+      }
+    },
+    "cv_stability_5x3": {
+      "dummy_most_frequent": {
+        "roc_auc": {
+          "mean": 0.5,
+          "std": 0.0,
+          "min": 0.5,
+          "max": 0.5
+        },
+        "pr_auc": {
+          "mean": 0.2654,
+          "std": 0.0001,
+          "min": 0.2653,
+          "max": 0.2655
+        },
+        "f1": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "recall": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "precision": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "balanced_accuracy": {
+          "mean": 0.5,
+          "std": 0.0,
+          "min": 0.5,
+          "max": 0.5
+        },
+        "brier_score": {
+          "mean": 0.2654,
+          "std": 0.0001,
+          "min": 0.2653,
+          "max": 0.2655
+        }
+      },
+      "dummy_stratified": {
+        "roc_auc": {
+          "mean": 0.5048,
+          "std": 0.022,
+          "min": 0.4588,
+          "max": 0.5521
+        },
+        "pr_auc": {
+          "mean": 0.2683,
+          "std": 0.0093,
+          "min": 0.2529,
+          "max": 0.2914
+        },
+        "f1": {
+          "mean": 0.2738,
+          "std": 0.0321,
+          "min": 0.2063,
+          "max": 0.3428
+        },
+        "recall": {
+          "mean": 0.2751,
+          "std": 0.0323,
+          "min": 0.2074,
+          "max": 0.3445
+        },
+        "precision": {
+          "mean": 0.2724,
+          "std": 0.032,
+          "min": 0.2053,
+          "max": 0.3411
+        },
+        "balanced_accuracy": {
+          "mean": 0.5048,
+          "std": 0.022,
+          "min": 0.4588,
+          "max": 0.5521
+        },
+        "brier_score": {
+          "mean": 0.3874,
+          "std": 0.0171,
+          "min": 0.3505,
+          "max": 0.4232
+        }
+      },
+      "logistic_regression": {
+        "roc_auc": {
+          "mean": 0.8464,
+          "std": 0.012,
+          "min": 0.8253,
+          "max": 0.8635
+        },
+        "pr_auc": {
+          "mean": 0.6604,
+          "std": 0.0169,
+          "min": 0.6347,
+          "max": 0.6849
+        },
+        "f1": {
+          "mean": 0.5979,
+          "std": 0.0242,
+          "min": 0.5527,
+          "max": 0.6458
+        },
+        "recall": {
+          "mean": 0.5487,
+          "std": 0.0354,
+          "min": 0.5084,
+          "max": 0.6221
+        },
+        "precision": {
+          "mean": 0.6584,
+          "std": 0.0259,
+          "min": 0.6056,
+          "max": 0.6991
+        },
+        "balanced_accuracy": {
+          "mean": 0.7228,
+          "std": 0.0162,
+          "min": 0.6944,
+          "max": 0.7561
+        },
+        "brier_score": {
+          "mean": 0.1349,
+          "std": 0.0044,
+          "min": 0.1284,
+          "max": 0.1442
+        }
+      },
+      "random_forest": {
+        "roc_auc": {
+          "mean": 0.8483,
+          "std": 0.0125,
+          "min": 0.8325,
+          "max": 0.8687
+        },
+        "pr_auc": {
+          "mean": 0.665,
+          "std": 0.0214,
+          "min": 0.6315,
+          "max": 0.6967
+        },
+        "f1": {
+          "mean": 0.5722,
+          "std": 0.0288,
+          "min": 0.5172,
+          "max": 0.6292
+        },
+        "recall": {
+          "mean": 0.4999,
+          "std": 0.0442,
+          "min": 0.4281,
+          "max": 0.5987
+        },
+        "precision": {
+          "mean": 0.6722,
+          "std": 0.022,
+          "min": 0.6356,
+          "max": 0.71
+        },
+        "balanced_accuracy": {
+          "mean": 0.7058,
+          "std": 0.0184,
+          "min": 0.673,
+          "max": 0.7444
+        },
+        "brier_score": {
+          "mean": 0.1345,
+          "std": 0.0045,
+          "min": 0.1274,
+          "max": 0.1417
+        }
+      }
+    },
+    "wilcoxon_lr_vs_rf": {
+      "roc_auc": {
+        "statistic": 34.0,
+        "p_value": 0.151428,
+        "significant_005": false,
+        "mean_diff_lr_minus_rf": -0.0019,
+        "std_diff": 0.0049,
+        "better_model": "random_forest"
+      },
+      "pr_auc": {
+        "statistic": 33.0,
+        "p_value": 0.135376,
+        "significant_005": false,
+        "mean_diff_lr_minus_rf": -0.0047,
+        "std_diff": 0.0105,
+        "better_model": "random_forest"
+      },
+      "f1": {
+        "statistic": 13.0,
+        "p_value": 0.005371,
+        "significant_005": true,
+        "mean_diff_lr_minus_rf": 0.0257,
+        "std_diff": 0.0251,
+        "better_model": "logistic_regression"
+      },
+      "recall": {
+        "statistic": 0.0,
+        "p_value": 0.000647,
+        "significant_005": true,
+        "mean_diff_lr_minus_rf": 0.0488,
+        "std_diff": 0.0335,
+        "better_model": "logistic_regression"
+      },
+      "precision": {
+        "statistic": 11.0,
+        "p_value": 0.003357,
+        "significant_005": true,
+        "mean_diff_lr_minus_rf": -0.0138,
+        "std_diff": 0.0133,
+        "better_model": "random_forest"
+      },
+      "balanced_accuracy": {
+        "statistic": 10.0,
+        "p_value": 0.002625,
+        "significant_005": true,
+        "mean_diff_lr_minus_rf": 0.017,
+        "std_diff": 0.0157,
+        "better_model": "logistic_regression"
+      },
+      "brier_score": {
+        "statistic": 43.0,
+        "p_value": 0.359131,
+        "significant_005": false,
+        "mean_diff_lr_minus_rf": 0.0005,
+        "std_diff": 0.0019,
+        "better_model": "random_forest"
+      }
+    },
+    "figures": [
+      "fig_2_1_pipeline_arch.png",
+      "fig_2_2_roc_pr_curves.png",
+      "fig_2_3_calibration_threshold.png",
+      "fig_3_1_cv_stability_boxplot.png",
+      "fig_3_2_confusion_matrices.png"
+    ]
+  },
+  "interpretability": {
+    "logreg_top_risk": [
+      {
+        "feature": "InternetService_Fiber optic",
+        "feature_ua": "Інтернет: оптоволокно",
+        "beta": 1.373,
+        "abs_beta": 1.373,
+        "beta_ci_low": 0.3984,
+        "beta_ci_high": 1.9335,
+        "odds_ratio": 3.9473,
+        "or_ci_low": 1.4894,
+        "or_ci_high": 6.9134,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "Contract_Month-to-month",
+        "feature_ua": "Контракт: помісячний",
+        "beta": 0.6125,
+        "abs_beta": 0.6125,
+        "beta_ci_low": 0.3195,
+        "beta_ci_high": 0.6378,
+        "odds_ratio": 1.845,
+        "or_ci_low": 1.3765,
+        "or_ci_high": 1.8924,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "StreamingMovies_Yes",
+        "feature_ua": "Стримінг фільмів: так",
+        "beta": 0.5882,
+        "abs_beta": 0.5882,
+        "beta_ci_low": 0.0451,
+        "beta_ci_high": 0.8028,
+        "odds_ratio": 1.8007,
+        "or_ci_low": 1.0462,
+        "or_ci_high": 2.2319,
+        "boot_p_value": 0.032,
+        "significant_95": true,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "StreamingTV_Yes",
+        "feature_ua": "Стримінг ТБ: так",
+        "beta": 0.5878,
+        "abs_beta": 0.5878,
+        "beta_ci_low": 0.0602,
+        "beta_ci_high": 0.8012,
+        "odds_ratio": 1.8,
+        "or_ci_low": 1.062,
+        "or_ci_high": 2.2282,
+        "boot_p_value": 0.024,
+        "significant_95": true,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "TotalCharges",
+        "feature_ua": "Загальні витрати ($)",
+        "beta": 0.5781,
+        "abs_beta": 0.5781,
+        "beta_ci_low": 0.1917,
+        "beta_ci_high": 1.0225,
+        "odds_ratio": 1.7826,
+        "or_ci_low": 1.2114,
+        "or_ci_high": 2.78,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "MultipleLines_Yes",
+        "feature_ua": "Кілька ліній: так",
+        "beta": 0.4729,
+        "abs_beta": 0.4729,
+        "beta_ci_low": -0.0148,
+        "beta_ci_high": 0.7328,
+        "odds_ratio": 1.6046,
+        "or_ci_low": 0.9853,
+        "or_ci_high": 2.0808,
+        "boot_p_value": 0.056,
+        "significant_95": false,
+        "direction": "Ризик відтоку"
+      }
+    ],
+    "logreg_top_retention": [
+      {
+        "feature": "MonthlyCharges",
+        "feature_ua": "Щомісячний платіж ($)",
+        "beta": -2.0015,
+        "abs_beta": 2.0015,
+        "beta_ci_low": -3.5379,
+        "beta_ci_high": -0.2485,
+        "odds_ratio": 0.1351,
+        "or_ci_low": 0.0291,
+        "or_ci_high": 0.78,
+        "boot_p_value": 0.032,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "tenure",
+        "feature_ua": "Стаж клієнта (міс.)",
+        "beta": -1.2998,
+        "abs_beta": 1.2998,
+        "beta_ci_low": -1.7603,
+        "beta_ci_high": -0.9259,
+        "odds_ratio": 0.2726,
+        "or_ci_low": 0.172,
+        "or_ci_high": 0.3962,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "InternetService_DSL",
+        "feature_ua": "Інтернет: DSL",
+        "beta": -1.0775,
+        "abs_beta": 1.0775,
+        "beta_ci_low": -1.7597,
+        "beta_ci_high": -0.5724,
+        "odds_ratio": 0.3404,
+        "or_ci_low": 0.1721,
+        "or_ci_high": 0.5642,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "Contract_Two year",
+        "feature_ua": "Контракт: 2 роки",
+        "beta": -0.7585,
+        "abs_beta": 0.7585,
+        "beta_ci_low": -1.1289,
+        "beta_ci_high": -0.6603,
+        "odds_ratio": 0.4684,
+        "or_ci_low": 0.3234,
+        "or_ci_high": 0.5167,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "MultipleLines_No phone service",
+        "feature_ua": "Кілька ліній: без тел. зв'язку",
+        "beta": -0.562,
+        "abs_beta": 0.562,
+        "beta_ci_low": -1.3864,
+        "beta_ci_high": -0.2008,
+        "odds_ratio": 0.5701,
+        "or_ci_low": 0.25,
+        "or_ci_high": 0.8181,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "OnlineSecurity_No internet service",
+        "feature_ua": "Онлайн-безпека: без інтернету",
+        "beta": -0.5276,
+        "abs_beta": 0.5276,
+        "beta_ci_low": -0.9938,
+        "beta_ci_high": -0.2887,
+        "odds_ratio": 0.59,
+        "or_ci_low": 0.3702,
+        "or_ci_high": 0.7492,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      }
+    ],
+    "logreg_all_odds_ratios": [
+      {
+        "feature": "MonthlyCharges",
+        "feature_ua": "Щомісячний платіж ($)",
+        "beta": -2.0015,
+        "abs_beta": 2.0015,
+        "beta_ci_low": -3.5379,
+        "beta_ci_high": -0.2485,
+        "odds_ratio": 0.1351,
+        "or_ci_low": 0.0291,
+        "or_ci_high": 0.78,
+        "boot_p_value": 0.032,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "InternetService_Fiber optic",
+        "feature_ua": "Інтернет: оптоволокно",
+        "beta": 1.373,
+        "abs_beta": 1.373,
+        "beta_ci_low": 0.3984,
+        "beta_ci_high": 1.9335,
+        "odds_ratio": 3.9473,
+        "or_ci_low": 1.4894,
+        "or_ci_high": 6.9134,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "tenure",
+        "feature_ua": "Стаж клієнта (міс.)",
+        "beta": -1.2998,
+        "abs_beta": 1.2998,
+        "beta_ci_low": -1.7603,
+        "beta_ci_high": -0.9259,
+        "odds_ratio": 0.2726,
+        "or_ci_low": 0.172,
+        "or_ci_high": 0.3962,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "InternetService_DSL",
+        "feature_ua": "Інтернет: DSL",
+        "beta": -1.0775,
+        "abs_beta": 1.0775,
+        "beta_ci_low": -1.7597,
+        "beta_ci_high": -0.5724,
+        "odds_ratio": 0.3404,
+        "or_ci_low": 0.1721,
+        "or_ci_high": 0.5642,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "Contract_Two year",
+        "feature_ua": "Контракт: 2 роки",
+        "beta": -0.7585,
+        "abs_beta": 0.7585,
+        "beta_ci_low": -1.1289,
+        "beta_ci_high": -0.6603,
+        "odds_ratio": 0.4684,
+        "or_ci_low": 0.3234,
+        "or_ci_high": 0.5167,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "Contract_Month-to-month",
+        "feature_ua": "Контракт: помісячний",
+        "beta": 0.6125,
+        "abs_beta": 0.6125,
+        "beta_ci_low": 0.3195,
+        "beta_ci_high": 0.6378,
+        "odds_ratio": 1.845,
+        "or_ci_low": 1.3765,
+        "or_ci_high": 1.8924,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "StreamingMovies_Yes",
+        "feature_ua": "Стримінг фільмів: так",
+        "beta": 0.5882,
+        "abs_beta": 0.5882,
+        "beta_ci_low": 0.0451,
+        "beta_ci_high": 0.8028,
+        "odds_ratio": 1.8007,
+        "or_ci_low": 1.0462,
+        "or_ci_high": 2.2319,
+        "boot_p_value": 0.032,
+        "significant_95": true,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "StreamingTV_Yes",
+        "feature_ua": "Стримінг ТБ: так",
+        "beta": 0.5878,
+        "abs_beta": 0.5878,
+        "beta_ci_low": 0.0602,
+        "beta_ci_high": 0.8012,
+        "odds_ratio": 1.8,
+        "or_ci_low": 1.062,
+        "or_ci_high": 2.2282,
+        "boot_p_value": 0.024,
+        "significant_95": true,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "TotalCharges",
+        "feature_ua": "Загальні витрати ($)",
+        "beta": 0.5781,
+        "abs_beta": 0.5781,
+        "beta_ci_low": 0.1917,
+        "beta_ci_high": 1.0225,
+        "odds_ratio": 1.7826,
+        "or_ci_low": 1.2114,
+        "or_ci_high": 2.78,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "MultipleLines_No phone service",
+        "feature_ua": "Кілька ліній: без тел. зв'язку",
+        "beta": -0.562,
+        "abs_beta": 0.562,
+        "beta_ci_low": -1.3864,
+        "beta_ci_high": -0.2008,
+        "odds_ratio": 0.5701,
+        "or_ci_low": 0.25,
+        "or_ci_high": 0.8181,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "OnlineSecurity_No internet service",
+        "feature_ua": "Онлайн-безпека: без інтернету",
+        "beta": -0.5276,
+        "abs_beta": 0.5276,
+        "beta_ci_low": -0.9938,
+        "beta_ci_high": -0.2887,
+        "odds_ratio": 0.59,
+        "or_ci_low": 0.3702,
+        "or_ci_high": 0.7492,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "StreamingMovies_No internet service",
+        "feature_ua": "Стримінг фільмів: без інтернету",
+        "beta": -0.5276,
+        "abs_beta": 0.5276,
+        "beta_ci_low": -0.9938,
+        "beta_ci_high": -0.2887,
+        "odds_ratio": 0.59,
+        "or_ci_low": 0.3702,
+        "or_ci_high": 0.7492,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "DeviceProtection_No internet service",
+        "feature_ua": "Захист пристроїв: без інтернету",
+        "beta": -0.5276,
+        "abs_beta": 0.5276,
+        "beta_ci_low": -0.9938,
+        "beta_ci_high": -0.2887,
+        "odds_ratio": 0.59,
+        "or_ci_low": 0.3702,
+        "or_ci_high": 0.7492,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "TechSupport_No internet service",
+        "feature_ua": "Техпідтримка: без інтернету",
+        "beta": -0.5276,
+        "abs_beta": 0.5276,
+        "beta_ci_low": -0.9938,
+        "beta_ci_high": -0.2887,
+        "odds_ratio": 0.59,
+        "or_ci_low": 0.3702,
+        "or_ci_high": 0.7492,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "StreamingTV_No internet service",
+        "feature_ua": "Стримінг ТБ: без інтернету",
+        "beta": -0.5276,
+        "abs_beta": 0.5276,
+        "beta_ci_low": -0.9938,
+        "beta_ci_high": -0.2887,
+        "odds_ratio": 0.59,
+        "or_ci_low": 0.3702,
+        "or_ci_high": 0.7492,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "InternetService_No",
+        "feature_ua": "Інтернет: відсутній",
+        "beta": -0.5276,
+        "abs_beta": 0.5276,
+        "beta_ci_low": -0.9938,
+        "beta_ci_high": -0.2887,
+        "odds_ratio": 0.59,
+        "or_ci_low": 0.3702,
+        "or_ci_high": 0.7492,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "OnlineBackup_No internet service",
+        "feature_ua": "Резервування: без інтернету",
+        "beta": -0.5276,
+        "abs_beta": 0.5276,
+        "beta_ci_low": -0.9938,
+        "beta_ci_high": -0.2887,
+        "odds_ratio": 0.59,
+        "or_ci_low": 0.3702,
+        "or_ci_high": 0.7492,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "MultipleLines_Yes",
+        "feature_ua": "Кілька ліній: так",
+        "beta": 0.4729,
+        "abs_beta": 0.4729,
+        "beta_ci_low": -0.0148,
+        "beta_ci_high": 0.7328,
+        "odds_ratio": 1.6046,
+        "or_ci_low": 0.9853,
+        "or_ci_high": 2.0808,
+        "boot_p_value": 0.056,
+        "significant_95": false,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "PaperlessBilling_Yes",
+        "feature_ua": "Безпаперовий білінг: так",
+        "beta": 0.3696,
+        "abs_beta": 0.3696,
+        "beta_ci_low": 0.1768,
+        "beta_ci_high": 0.5319,
+        "odds_ratio": 1.4472,
+        "or_ci_low": 1.1934,
+        "or_ci_high": 1.7022,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "PhoneService_Yes",
+        "feature_ua": "Телефонний зв'язок: так",
+        "beta": 0.33,
+        "abs_beta": 0.33,
+        "beta_ci_low": -0.297,
+        "beta_ci_high": 0.5597,
+        "odds_ratio": 1.3909,
+        "or_ci_low": 0.7431,
+        "or_ci_high": 1.7501,
+        "boot_p_value": 0.552,
+        "significant_95": false,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "StreamingMovies_No",
+        "feature_ua": "Стримінг фільмів: ні",
+        "beta": -0.2927,
+        "abs_beta": 0.2927,
+        "beta_ci_low": -0.6256,
+        "beta_ci_high": -0.218,
+        "odds_ratio": 0.7463,
+        "or_ci_low": 0.5349,
+        "or_ci_high": 0.8041,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "StreamingTV_No",
+        "feature_ua": "Стримінг ТБ: ні",
+        "beta": -0.2922,
+        "abs_beta": 0.2922,
+        "beta_ci_low": -0.6424,
+        "beta_ci_high": -0.2282,
+        "odds_ratio": 0.7466,
+        "or_ci_low": 0.526,
+        "or_ci_high": 0.7959,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "DeviceProtection_Yes",
+        "feature_ua": "Захист пристроїв: так",
+        "beta": 0.2914,
+        "abs_beta": 0.2914,
+        "beta_ci_low": -0.1138,
+        "beta_ci_high": 0.3745,
+        "odds_ratio": 1.3383,
+        "or_ci_low": 0.8924,
+        "or_ci_high": 1.4543,
+        "boot_p_value": 0.248,
+        "significant_95": false,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "Dependents_Yes",
+        "feature_ua": "Наявність утриманців: так",
+        "beta": -0.2248,
+        "abs_beta": 0.2248,
+        "beta_ci_low": -0.3927,
+        "beta_ci_high": -0.037,
+        "odds_ratio": 0.7987,
+        "or_ci_low": 0.6752,
+        "or_ci_high": 0.9637,
+        "boot_p_value": 0.024,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "OnlineBackup_Yes",
+        "feature_ua": "Резервування: так",
+        "beta": 0.2222,
+        "abs_beta": 0.2222,
+        "beta_ci_low": -0.1616,
+        "beta_ci_high": 0.3046,
+        "odds_ratio": 1.2488,
+        "or_ci_low": 0.8508,
+        "or_ci_high": 1.3561,
+        "boot_p_value": 0.576,
+        "significant_95": false,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "PaymentMethod_Electronic check",
+        "feature_ua": "Оплата: електронний чек",
+        "beta": 0.2184,
+        "abs_beta": 0.2184,
+        "beta_ci_low": 0.0075,
+        "beta_ci_high": 0.2494,
+        "odds_ratio": 1.2441,
+        "or_ci_low": 1.0076,
+        "or_ci_high": 1.2832,
+        "boot_p_value": 0.04,
+        "significant_95": true,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "OnlineSecurity_No",
+        "feature_ua": "Онлайн-безпека: ні",
+        "beta": 0.1959,
+        "abs_beta": 0.1959,
+        "beta_ci_low": -0.0365,
+        "beta_ci_high": 0.1889,
+        "odds_ratio": 1.2164,
+        "or_ci_low": 0.9642,
+        "or_ci_high": 1.2079,
+        "boot_p_value": 0.168,
+        "significant_95": false,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "PaymentMethod_Credit card (automatic)",
+        "feature_ua": "Оплата: автосписання (картка)",
+        "beta": -0.1935,
+        "abs_beta": 0.1935,
+        "beta_ci_low": -0.4743,
+        "beta_ci_high": -0.1271,
+        "odds_ratio": 0.8241,
+        "or_ci_low": 0.6223,
+        "or_ci_high": 0.8806,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "TechSupport_No",
+        "feature_ua": "Техпідтримка: ні",
+        "beta": 0.1697,
+        "abs_beta": 0.1697,
+        "beta_ci_low": -0.065,
+        "beta_ci_high": 0.1477,
+        "odds_ratio": 1.1849,
+        "or_ci_low": 0.937,
+        "or_ci_high": 1.1591,
+        "boot_p_value": 0.456,
+        "significant_95": false,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "PaymentMethod_Bank transfer (automatic)",
+        "feature_ua": "Оплата: автопереказ (банк)",
+        "beta": -0.1654,
+        "abs_beta": 0.1654,
+        "beta_ci_low": -0.4241,
+        "beta_ci_high": -0.113,
+        "odds_ratio": 0.8475,
+        "or_ci_low": 0.6544,
+        "or_ci_high": 0.8932,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "SeniorCitizen_Yes",
+        "feature_ua": "Старший вік (65+)",
+        "beta": 0.1457,
+        "abs_beta": 0.1457,
+        "beta_ci_low": -0.0411,
+        "beta_ci_high": 0.3277,
+        "odds_ratio": 1.1569,
+        "or_ci_low": 0.9597,
+        "or_ci_high": 1.3878,
+        "boot_p_value": 0.112,
+        "significant_95": false,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "MultipleLines_No",
+        "feature_ua": "Кілька ліній: ні",
+        "beta": -0.1429,
+        "abs_beta": 0.1429,
+        "beta_ci_low": -0.3384,
+        "beta_ci_high": -0.1019,
+        "odds_ratio": 0.8668,
+        "or_ci_low": 0.7129,
+        "or_ci_high": 0.9031,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "TechSupport_Yes",
+        "feature_ua": "Техпідтримка: так",
+        "beta": 0.1258,
+        "abs_beta": 0.1258,
+        "beta_ci_low": -0.2779,
+        "beta_ci_high": 0.2094,
+        "odds_ratio": 1.1341,
+        "or_ci_low": 0.7574,
+        "or_ci_high": 1.2329,
+        "boot_p_value": 0.776,
+        "significant_95": false,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "OnlineSecurity_Yes",
+        "feature_ua": "Онлайн-безпека: так",
+        "beta": 0.0996,
+        "abs_beta": 0.0996,
+        "beta_ci_low": -0.316,
+        "beta_ci_high": 0.1921,
+        "odds_ratio": 1.1047,
+        "or_ci_low": 0.7291,
+        "or_ci_high": 1.2118,
+        "boot_p_value": 0.728,
+        "significant_95": false,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "PaymentMethod_Mailed check",
+        "feature_ua": "Оплата: поштовий чек",
+        "beta": -0.0916,
+        "abs_beta": 0.0916,
+        "beta_ci_low": -0.3641,
+        "beta_ci_high": -0.0437,
+        "odds_ratio": 0.9125,
+        "or_ci_low": 0.6948,
+        "or_ci_high": 0.9572,
+        "boot_p_value": 0.008,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "Contract_One year",
+        "feature_ua": "Контракт: 1 рік",
+        "beta": -0.0861,
+        "abs_beta": 0.0861,
+        "beta_ci_low": -0.4184,
+        "beta_ci_high": -0.0436,
+        "odds_ratio": 0.9175,
+        "or_ci_low": 0.6581,
+        "or_ci_high": 0.9573,
+        "boot_p_value": 0.0,
+        "significant_95": true,
+        "direction": "Утримання"
+      },
+      {
+        "feature": "OnlineBackup_No",
+        "feature_ua": "Резервування: ні",
+        "beta": 0.0733,
+        "abs_beta": 0.0733,
+        "beta_ci_low": -0.1636,
+        "beta_ci_high": 0.0267,
+        "odds_ratio": 1.0761,
+        "or_ci_low": 0.8491,
+        "or_ci_high": 1.027,
+        "boot_p_value": 0.232,
+        "significant_95": false,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "gender_Male",
+        "feature_ua": "Стать: чоловіча",
+        "beta": 0.0236,
+        "abs_beta": 0.0236,
+        "beta_ci_low": -0.1355,
+        "beta_ci_high": 0.1606,
+        "odds_ratio": 1.0238,
+        "or_ci_low": 0.8733,
+        "or_ci_high": 1.1742,
+        "boot_p_value": 0.848,
+        "significant_95": false,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "Partner_Yes",
+        "feature_ua": "Наявність партнера: так",
+        "beta": 0.0217,
+        "abs_beta": 0.0217,
+        "beta_ci_low": -0.154,
+        "beta_ci_high": 0.1856,
+        "odds_ratio": 1.0219,
+        "or_ci_low": 0.8573,
+        "or_ci_high": 1.2039,
+        "boot_p_value": 0.952,
+        "significant_95": false,
+        "direction": "Ризик відтоку"
+      },
+      {
+        "feature": "DeviceProtection_No",
+        "feature_ua": "Захист пристроїв: ні",
+        "beta": 0.0041,
+        "abs_beta": 0.0041,
+        "beta_ci_low": -0.2313,
+        "beta_ci_high": -0.0375,
+        "odds_ratio": 1.0041,
+        "or_ci_low": 0.7935,
+        "or_ci_high": 0.9632,
+        "boot_p_value": 0.008,
+        "significant_95": true,
+        "direction": "Ризик відтоку"
+      }
+    ],
+    "rf_top_mdi": [
+      {
+        "feature": "Contract_Month-to-month",
+        "feature_ua": "Контракт: помісячний",
+        "mdi": 0.23808,
+        "perm_mean": 0.0403,
+        "perm_std": 0.00634,
+        "mdi_rank": 1,
+        "perm_rank": 1,
+        "rank_shift_mdi_minus_perm": 0
+      },
+      {
+        "feature": "tenure",
+        "feature_ua": "Стаж клієнта (міс.)",
+        "mdi": 0.15136,
+        "perm_mean": 0.0282,
+        "perm_std": 0.00376,
+        "mdi_rank": 2,
+        "perm_rank": 2,
+        "rank_shift_mdi_minus_perm": 0
+      },
+      {
+        "feature": "OnlineSecurity_No",
+        "feature_ua": "Онлайн-безпека: ні",
+        "mdi": 0.10467,
+        "perm_mean": 0.00605,
+        "perm_std": 0.00223,
+        "mdi_rank": 3,
+        "perm_rank": 5,
+        "rank_shift_mdi_minus_perm": -2
+      },
+      {
+        "feature": "TotalCharges",
+        "feature_ua": "Загальні витрати ($)",
+        "mdi": 0.09214,
+        "perm_mean": 0.01149,
+        "perm_std": 0.00217,
+        "mdi_rank": 4,
+        "perm_rank": 3,
+        "rank_shift_mdi_minus_perm": 1
+      },
+      {
+        "feature": "InternetService_Fiber optic",
+        "feature_ua": "Інтернет: оптоволокно",
+        "mdi": 0.07455,
+        "perm_mean": 0.01054,
+        "perm_std": 0.00334,
+        "mdi_rank": 5,
+        "perm_rank": 4,
+        "rank_shift_mdi_minus_perm": 1
+      },
+      {
+        "feature": "TechSupport_No",
+        "feature_ua": "Техпідтримка: ні",
+        "mdi": 0.07214,
+        "perm_mean": 0.0028,
+        "perm_std": 0.00162,
+        "mdi_rank": 6,
+        "perm_rank": 7,
+        "rank_shift_mdi_minus_perm": -1
+      },
+      {
+        "feature": "MonthlyCharges",
+        "feature_ua": "Щомісячний платіж ($)",
+        "mdi": 0.07031,
+        "perm_mean": 0.00245,
+        "perm_std": 0.00212,
+        "mdi_rank": 7,
+        "perm_rank": 9,
+        "rank_shift_mdi_minus_perm": -2
+      },
+      {
+        "feature": "PaymentMethod_Electronic check",
+        "feature_ua": "Оплата: електронний чек",
+        "mdi": 0.03946,
+        "perm_mean": 0.00256,
+        "perm_std": 0.00123,
+        "mdi_rank": 8,
+        "perm_rank": 8,
+        "rank_shift_mdi_minus_perm": 0
+      }
+    ],
+    "rf_top_permutation": [
+      {
+        "feature": "Contract_Month-to-month",
+        "feature_ua": "Контракт: помісячний",
+        "mdi": 0.23808,
+        "perm_mean": 0.0403,
+        "perm_std": 0.00634,
+        "mdi_rank": 1,
+        "perm_rank": 1,
+        "rank_shift_mdi_minus_perm": 0
+      },
+      {
+        "feature": "tenure",
+        "feature_ua": "Стаж клієнта (міс.)",
+        "mdi": 0.15136,
+        "perm_mean": 0.0282,
+        "perm_std": 0.00376,
+        "mdi_rank": 2,
+        "perm_rank": 2,
+        "rank_shift_mdi_minus_perm": 0
+      },
+      {
+        "feature": "TotalCharges",
+        "feature_ua": "Загальні витрати ($)",
+        "mdi": 0.09214,
+        "perm_mean": 0.01149,
+        "perm_std": 0.00217,
+        "mdi_rank": 4,
+        "perm_rank": 3,
+        "rank_shift_mdi_minus_perm": 1
+      },
+      {
+        "feature": "InternetService_Fiber optic",
+        "feature_ua": "Інтернет: оптоволокно",
+        "mdi": 0.07455,
+        "perm_mean": 0.01054,
+        "perm_std": 0.00334,
+        "mdi_rank": 5,
+        "perm_rank": 4,
+        "rank_shift_mdi_minus_perm": 1
+      },
+      {
+        "feature": "OnlineSecurity_No",
+        "feature_ua": "Онлайн-безпека: ні",
+        "mdi": 0.10467,
+        "perm_mean": 0.00605,
+        "perm_std": 0.00223,
+        "mdi_rank": 3,
+        "perm_rank": 5,
+        "rank_shift_mdi_minus_perm": -2
+      },
+      {
+        "feature": "Contract_Two year",
+        "feature_ua": "Контракт: 2 роки",
+        "mdi": 0.02699,
+        "perm_mean": 0.00412,
+        "perm_std": 0.00105,
+        "mdi_rank": 9,
+        "perm_rank": 6,
+        "rank_shift_mdi_minus_perm": 3
+      },
+      {
+        "feature": "TechSupport_No",
+        "feature_ua": "Техпідтримка: ні",
+        "mdi": 0.07214,
+        "perm_mean": 0.0028,
+        "perm_std": 0.00162,
+        "mdi_rank": 6,
+        "perm_rank": 7,
+        "rank_shift_mdi_minus_perm": -1
+      },
+      {
+        "feature": "PaymentMethod_Electronic check",
+        "feature_ua": "Оплата: електронний чек",
+        "mdi": 0.03946,
+        "perm_mean": 0.00256,
+        "perm_std": 0.00123,
+        "mdi_rank": 8,
+        "perm_rank": 8,
+        "rank_shift_mdi_minus_perm": 0
+      }
+    ],
+    "rf_top_shap": [
+      {
+        "feature": "Contract_Month-to-month",
+        "feature_ua": "Контракт: помісячний",
+        "rf_mean_abs_shap": 0.08608,
+        "rf_shap_pct": 21.78,
+        "rf_shap_rank": 1
+      },
+      {
+        "feature": "tenure",
+        "feature_ua": "Стаж клієнта (міс.)",
+        "rf_mean_abs_shap": 0.05035,
+        "rf_shap_pct": 12.74,
+        "rf_shap_rank": 2
+      },
+      {
+        "feature": "InternetService_Fiber optic",
+        "feature_ua": "Інтернет: оптоволокно",
+        "rf_mean_abs_shap": 0.04304,
+        "rf_shap_pct": 10.89,
+        "rf_shap_rank": 3
+      },
+      {
+        "feature": "OnlineSecurity_No",
+        "feature_ua": "Онлайн-безпека: ні",
+        "rf_mean_abs_shap": 0.04134,
+        "rf_shap_pct": 10.46,
+        "rf_shap_rank": 4
+      },
+      {
+        "feature": "TechSupport_No",
+        "feature_ua": "Техпідтримка: ні",
+        "rf_mean_abs_shap": 0.02819,
+        "rf_shap_pct": 7.13,
+        "rf_shap_rank": 5
+      },
+      {
+        "feature": "TotalCharges",
+        "feature_ua": "Загальні витрати ($)",
+        "rf_mean_abs_shap": 0.02261,
+        "rf_shap_pct": 5.72,
+        "rf_shap_rank": 6
+      },
+      {
+        "feature": "MonthlyCharges",
+        "feature_ua": "Щомісячний платіж ($)",
+        "rf_mean_abs_shap": 0.02001,
+        "rf_shap_pct": 5.06,
+        "rf_shap_rank": 7
+      },
+      {
+        "feature": "PaymentMethod_Electronic check",
+        "feature_ua": "Оплата: електронний чек",
+        "rf_mean_abs_shap": 0.01962,
+        "rf_shap_pct": 4.97,
+        "rf_shap_rank": 8
+      }
+    ],
+    "mdi_bias_numeric_features": {
+      "tenure": {
+        "mdi": 0.15136,
+        "mdi_rank": 2,
+        "perm_mean": 0.0282,
+        "perm_std": 0.00376,
+        "perm_rank": 2,
+        "rank_shift": 0
+      },
+      "MonthlyCharges": {
+        "mdi": 0.07031,
+        "mdi_rank": 7,
+        "perm_mean": 0.00245,
+        "perm_std": 0.00212,
+        "perm_rank": 9,
+        "rank_shift": -2
+      },
+      "TotalCharges": {
+        "mdi": 0.09214,
+        "mdi_rank": 4,
+        "perm_mean": 0.01149,
+        "perm_std": 0.00217,
+        "perm_rank": 3,
+        "rank_shift": 1
+      }
+    },
+    "spearman_cross_model": {
+      "shap_lr_vs_rf": {
+        "rho": 0.4366,
+        "p_value": 0.004852455033786221
+      },
+      "abs_coef_lr_vs_shap_rf": {
+        "rho": 0.3552,
+        "p_value": 0.024522048972335522
+      },
+      "shap_lr_vs_perm_rf": {
+        "rho": 0.4921,
+        "p_value": 0.0012586267566463696
+      },
+      "mdi_vs_perm_rf": {
+        "rho": 0.6777,
+        "p_value": 1.5553219455129859e-06
+      }
+    },
+    "pdp_summary": {
+      "tenure": {
+        "grid_min": 1.0,
+        "grid_max": 72.0,
+        "lr_prob_start": 0.4897,
+        "lr_prob_end": 0.0432,
+        "rf_prob_start": 0.3673,
+        "rf_prob_end": 0.2073,
+        "max_abs_gap_rf_vs_lr": 0.1641
+      },
+      "MonthlyCharges": {
+        "grid_min": 19.36,
+        "grid_max": 111.09,
+        "lr_prob_start": 0.6415,
+        "lr_prob_end": 0.0844,
+        "rf_prob_start": 0.2484,
+        "rf_prob_end": 0.318,
+        "max_abs_gap_rf_vs_lr": 0.3931
+      },
+      "TotalCharges": {
+        "grid_min": 20.4,
+        "grid_max": 7554.85,
+        "lr_prob_start": 0.2201,
+        "lr_prob_end": 0.4675,
+        "rf_prob_start": 0.3313,
+        "rf_prob_end": 0.2425,
+        "max_abs_gap_rf_vs_lr": 0.225
+      }
+    },
+    "error_analysis_cases": [
+      {
+        "case_type": "TP",
+        "case_label_ua": "Типовий True Positive (вірно виявлений відтік)",
+        "customer_id": "9507-EXLTT",
+        "actual_churn": 1,
+        "prob_logreg": 0.6806,
+        "prob_rf": 0.7888,
+        "pred_logreg_f1": 1,
+        "pred_rf_f1": 1,
+        "base_value_logreg_logodds": -1.7169,
+        "base_value_rf_prob": 0.265,
+        "profile": {
+          "tenure": 1,
+          "MonthlyCharges": 79.35,
+          "TotalCharges": 79.35,
+          "Contract": "Month-to-month",
+          "Contract_ua": "Помісячний",
+          "InternetService": "Fiber optic",
+          "InternetService_ua": "Оптоволокно",
+          "PaymentMethod": "Bank transfer (automatic)",
+          "PaymentMethod_ua": "Банківський автопереказ",
+          "TechSupport": "No",
+          "OnlineSecurity": "No",
+          "PaperlessBilling": "Yes",
+          "SeniorCitizen": "No"
+        },
+        "top_shap_logreg": [
+          {
+            "feature": "tenure",
+            "feature_ua": "Стаж клієнта (міс.)",
+            "encoded_val": -1.282,
+            "shap_value": 1.6659
+          },
+          {
+            "feature": "MonthlyCharges",
+            "feature_ua": "Щомісячний платіж ($)",
+            "encoded_val": 0.479,
+            "shap_value": -0.9577
+          },
+          {
+            "feature": "InternetService_Fiber optic",
+            "feature_ua": "Інтернет: оптоволокно",
+            "encoded_val": 1.0,
+            "shap_value": 0.7679
+          },
+          {
+            "feature": "TotalCharges",
+            "feature_ua": "Загальні витрати ($)",
+            "encoded_val": -0.974,
+            "shap_value": -0.5631
+          },
+          {
+            "feature": "InternetService_DSL",
+            "feature_ua": "Інтернет: DSL",
+            "encoded_val": 0.0,
+            "shap_value": 0.3704
+          },
+          {
+            "feature": "StreamingTV_Yes",
+            "feature_ua": "Стримінг ТБ: так",
+            "encoded_val": 1.0,
+            "shap_value": 0.3589
+          }
+        ],
+        "top_shap_rf": [
+          {
+            "feature": "tenure",
+            "feature_ua": "Стаж клієнта (міс.)",
+            "encoded_val": -1.282,
+            "shap_value": 0.1436
+          },
+          {
+            "feature": "Contract_Month-to-month",
+            "feature_ua": "Контракт: помісячний",
+            "encoded_val": 1.0,
+            "shap_value": 0.1124
+          },
+          {
+            "feature": "TotalCharges",
+            "feature_ua": "Загальні витрати ($)",
+            "encoded_val": -0.974,
+            "shap_value": 0.0818
+          },
+          {
+            "feature": "InternetService_Fiber optic",
+            "feature_ua": "Інтернет: оптоволокно",
+            "encoded_val": 1.0,
+            "shap_value": 0.057
+          },
+          {
+            "feature": "OnlineSecurity_No",
+            "feature_ua": "Онлайн-безпека: ні",
+            "encoded_val": 1.0,
+            "shap_value": 0.0518
+          },
+          {
+            "feature": "TechSupport_No",
+            "feature_ua": "Техпідтримка: ні",
+            "encoded_val": 1.0,
+            "shap_value": 0.0343
+          }
+        ]
+      },
+      {
+        "case_type": "FN",
+        "case_label_ua": "Найгірший False Negative (пропущений відтік)",
+        "customer_id": "3400-ESFUW",
+        "actual_churn": 1,
+        "prob_logreg": 0.0057,
+        "prob_rf": 0.0138,
+        "pred_logreg_f1": 0,
+        "pred_rf_f1": 0,
+        "base_value_logreg_logodds": -1.7169,
+        "base_value_rf_prob": 0.265,
+        "profile": {
+          "tenure": 55,
+          "MonthlyCharges": 57.55,
+          "TotalCharges": 3046.4,
+          "Contract": "Two year",
+          "Contract_ua": "2 роки",
+          "InternetService": "DSL",
+          "InternetService_ua": "DSL",
+          "PaymentMethod": "Bank transfer (automatic)",
+          "PaymentMethod_ua": "Банківський автопереказ",
+          "TechSupport": "Yes",
+          "OnlineSecurity": "Yes",
+          "PaperlessBilling": "No",
+          "SeniorCitizen": "No"
+        },
+        "top_shap_logreg": [
+          {
+            "feature": "tenure",
+            "feature_ua": "Стаж клієнта (міс.)",
+            "encoded_val": 0.916,
+            "shap_value": -1.1913
+          },
+          {
+            "feature": "InternetService_DSL",
+            "feature_ua": "Інтернет: DSL",
+            "encoded_val": 1.0,
+            "shap_value": -0.707
+          },
+          {
+            "feature": "InternetService_Fiber optic",
+            "feature_ua": "Інтернет: оптоволокно",
+            "encoded_val": 0.0,
+            "shap_value": -0.6051
+          },
+          {
+            "feature": "Contract_Two year",
+            "feature_ua": "Контракт: 2 роки",
+            "encoded_val": 1.0,
+            "shap_value": -0.5755
+          },
+          {
+            "feature": "MonthlyCharges",
+            "feature_ua": "Щомісячний платіж ($)",
+            "encoded_val": -0.245,
+            "shap_value": 0.4902
+          },
+          {
+            "feature": "Contract_Month-to-month",
+            "feature_ua": "Контракт: помісячний",
+            "encoded_val": 0.0,
+            "shap_value": -0.3372
+          }
+        ],
+        "top_shap_rf": [
+          {
+            "feature": "Contract_Month-to-month",
+            "feature_ua": "Контракт: помісячний",
+            "encoded_val": 0.0,
+            "shap_value": -0.0704
+          },
+          {
+            "feature": "tenure",
+            "feature_ua": "Стаж клієнта (міс.)",
+            "encoded_val": 0.916,
+            "shap_value": -0.0283
+          },
+          {
+            "feature": "OnlineSecurity_No",
+            "feature_ua": "Онлайн-безпека: ні",
+            "encoded_val": 0.0,
+            "shap_value": -0.0245
+          },
+          {
+            "feature": "InternetService_Fiber optic",
+            "feature_ua": "Інтернет: оптоволокно",
+            "encoded_val": 0.0,
+            "shap_value": -0.0222
+          },
+          {
+            "feature": "Contract_Two year",
+            "feature_ua": "Контракт: 2 роки",
+            "encoded_val": 1.0,
+            "shap_value": -0.0213
+          },
+          {
+            "feature": "TechSupport_No",
+            "feature_ua": "Техпідтримка: ні",
+            "encoded_val": 0.0,
+            "shap_value": -0.0171
+          }
+        ]
+      },
+      {
+        "case_type": "FP",
+        "case_label_ua": "Найгірший False Positive (хибна тривога)",
+        "customer_id": "2545-EBUPK",
+        "actual_churn": 0,
+        "prob_logreg": 0.8239,
+        "prob_rf": 0.7742,
+        "pred_logreg_f1": 1,
+        "pred_rf_f1": 1,
+        "base_value_logreg_logodds": -1.7169,
+        "base_value_rf_prob": 0.265,
+        "profile": {
+          "tenure": 2,
+          "MonthlyCharges": 84.05,
+          "TotalCharges": 186.05,
+          "Contract": "Month-to-month",
+          "Contract_ua": "Помісячний",
+          "InternetService": "Fiber optic",
+          "InternetService_ua": "Оптоволокно",
+          "PaymentMethod": "Electronic check",
+          "PaymentMethod_ua": "Електронний чек",
+          "TechSupport": "No",
+          "OnlineSecurity": "No",
+          "PaperlessBilling": "Yes",
+          "SeniorCitizen": "Yes"
+        },
+        "top_shap_logreg": [
+          {
+            "feature": "tenure",
+            "feature_ua": "Стаж клієнта (міс.)",
+            "encoded_val": -1.241,
+            "shap_value": 1.613
+          },
+          {
+            "feature": "MonthlyCharges",
+            "feature_ua": "Щомісячний платіж ($)",
+            "encoded_val": 0.634,
+            "shap_value": -1.2699
+          },
+          {
+            "feature": "InternetService_Fiber optic",
+            "feature_ua": "Інтернет: оптоволокно",
+            "encoded_val": 1.0,
+            "shap_value": 0.7679
+          },
+          {
+            "feature": "TotalCharges",
+            "feature_ua": "Загальні витрати ($)",
+            "encoded_val": -0.927,
+            "shap_value": -0.5361
+          },
+          {
+            "feature": "InternetService_DSL",
+            "feature_ua": "Інтернет: DSL",
+            "encoded_val": 0.0,
+            "shap_value": 0.3704
+          },
+          {
+            "feature": "StreamingMovies_Yes",
+            "feature_ua": "Стримінг фільмів: так",
+            "encoded_val": 1.0,
+            "shap_value": 0.3582
+          }
+        ],
+        "top_shap_rf": [
+          {
+            "feature": "Contract_Month-to-month",
+            "feature_ua": "Контракт: помісячний",
+            "encoded_val": 1.0,
+            "shap_value": 0.1038
+          },
+          {
+            "feature": "tenure",
+            "feature_ua": "Стаж клієнта (міс.)",
+            "encoded_val": -1.241,
+            "shap_value": 0.1006
+          },
+          {
+            "feature": "OnlineSecurity_No",
+            "feature_ua": "Онлайн-безпека: ні",
+            "encoded_val": 1.0,
+            "shap_value": 0.0582
+          },
+          {
+            "feature": "InternetService_Fiber optic",
+            "feature_ua": "Інтернет: оптоволокно",
+            "encoded_val": 1.0,
+            "shap_value": 0.0504
+          },
+          {
+            "feature": "TotalCharges",
+            "feature_ua": "Загальні витрати ($)",
+            "encoded_val": -0.927,
+            "shap_value": 0.034
+          },
+          {
+            "feature": "TechSupport_No",
+            "feature_ua": "Техпідтримка: ні",
+            "encoded_val": 1.0,
+            "shap_value": 0.0305
+          }
+        ]
+      }
+    ],
+    "figures": [
+      "fig_2_4_logreg_odds_ratios.png",
+      "fig_2_5_rf_mdi_vs_perm.png",
+      "fig_2_6_shap_beeswarm_rf.png",
+      "fig_2_7_cross_model_importance.png",
+      "fig_3_3_error_analysis_shap.png"
+    ]
+  },
+  "artifacts": {
+    "figures": [
+      "fig_1_1_class_balance_eda.png",
+      "fig_2_1_pipeline_arch.png",
+      "fig_2_2_roc_pr_curves.png",
+      "fig_2_3_calibration_threshold.png",
+      "fig_2_4_logreg_odds_ratios.png",
+      "fig_2_5_rf_mdi_vs_perm.png",
+      "fig_2_6_shap_beeswarm_rf.png",
+      "fig_2_7_cross_model_importance.png",
+      "fig_3_1_cv_stability_boxplot.png",
+      "fig_3_2_confusion_matrices.png",
+      "fig_3_3_error_analysis_shap.png"
+    ],
+    "n_figures": 11,
+    "tables": [
+      "cross_model_importance.csv",
+      "cv_splits_raw.csv",
+      "cv_stability_summary.csv",
+      "eda_categorical_churn_rates.csv",
+      "eda_feature_inventory.csv",
+      "eda_numeric_summary.csv",
+      "error_analysis_cases.csv",
+      "hyperparameter_tuning.csv",
+      "logreg_odds_ratios.csv",
+      "rf_mdi_vs_permutation.csv",
+      "test_metrics_comparison.csv",
+      "wilcoxon_tests.csv"
+    ],
+    "n_tables": 12,
+    "interpretability_html": "outputs\\interpretability_report.html"
+  },
+  "report_stats": {
+    "n_figures": 11,
+    "n_tables": 12,
+    "n_refs": 14,
+    "n_appendices": 2,
+    "n_pages": 39
+  }
+}
