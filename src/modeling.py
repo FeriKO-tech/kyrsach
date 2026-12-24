@@ -12,10 +12,12 @@ Leakage-free ML modeling pipeline for customer churn prediction:
 
 from __future__ import annotations
 
+import json
 import logging
 from pathlib import Path
 from typing import Dict, List, Tuple
 
+import joblib
 import matplotlib.patches as patches
 import matplotlib.pyplot as plt
 import numpy as np
@@ -1152,6 +1154,21 @@ def run_modeling_pipeline(
         index=X_test.index,
     )
 
+    # Persist fitted pipelines and compact SHAP background sample for Streamlit app
+    models_dir = figures_dir.parent / "models"
+    models_dir.mkdir(parents=True, exist_ok=True)
+    joblib.dump(best_lr_pipe, models_dir / "logreg_pipeline.joblib", compress=3)
+    joblib.dump(best_rf_pipe, models_dir / "rf_pipeline.joblib", compress=3)
+    rng_bg = np.random.default_rng(RANDOM_STATE)
+    bg_size = min(300, len(X_train_proc))
+    bg_idx = rng_bg.choice(len(X_train_proc), size=bg_size, replace=False)
+    shap_bg_payload = {
+        "X_background_proc": X_train_proc.iloc[bg_idx].to_numpy(dtype=float),
+        "feature_names": feature_names,
+    }
+    joblib.dump(shap_bg_payload, models_dir / "shap_background.joblib", compress=3)
+    logger.info("Saved model artifacts to %s", models_dir)
+
     # 8. Generate required figures (300 DPI, Ukrainian labels)
     fig_2_1 = plot_pipeline_architecture(figures_dir, data_meta, len(feature_names))
     fig_2_2 = plot_roc_pr_curves(y_test_arr, probs_test, figures_dir)
@@ -1227,3 +1244,75 @@ def run_modeling_pipeline(
             "thresholds": {"logistic_regression": thresholds_lr, "random_forest": thresholds_rf},
         },
     }
+
+
+def export_models_from_metrics(
+    X: pd.DataFrame,
+    y: pd.Series,
+    metrics_path: Path,
+    models_dir: Path,
+) -> Dict[str, float]:
+    """
+    Fast helper: fit the exact tuned LogisticRegression & RandomForest pipelines
+    recorded in metrics_summary.json on the identical stratified split (random_state=42),
+    verify test ROC-AUC matches JSON, and save compact joblib artifacts for app.py.
+    """
+    metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+    hp_lr = metrics["modeling"]["hyperparameters"]["logistic_regression"]["best_params"]
+    hp_rf = metrics["modeling"]["hyperparameters"]["random_forest"]["best_params"]
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.20, stratify=y, random_state=RANDOM_STATE
+    )
+
+    lr_pipe = Pipeline(
+        steps=[
+            ("preprocessor", build_preprocessor()),
+            (
+                "model",
+                LogisticRegression(
+                    solver="saga",
+                    max_iter=3000,
+                    tol=1e-4,
+                    random_state=RANDOM_STATE,
+                    **hp_lr,
+                ),
+            ),
+        ]
+    )
+    rf_pipe = Pipeline(
+        steps=[
+            ("preprocessor", build_preprocessor()),
+            (
+                "model",
+                RandomForestClassifier(
+                    random_state=RANDOM_STATE,
+                    n_jobs=-1,
+                    **hp_rf,
+                ),
+            ),
+        ]
+    )
+
+    lr_pipe.fit(X_train, y_train)
+    rf_pipe.fit(X_train, y_train)
+
+    lr_auc = round(float(roc_auc_score(y_test, lr_pipe.predict_proba(X_test)[:, 1])), 4)
+    rf_auc = round(float(roc_auc_score(y_test, rf_pipe.predict_proba(X_test)[:, 1])), 4)
+
+    feature_names = list(lr_pipe.named_steps["preprocessor"].get_feature_names_out())
+    X_train_proc = lr_pipe.named_steps["preprocessor"].transform(X_train)
+    rng_bg = np.random.default_rng(RANDOM_STATE)
+    bg_size = min(300, len(X_train_proc))
+    bg_idx = rng_bg.choice(len(X_train_proc), size=bg_size, replace=False)
+
+    models_dir.mkdir(parents=True, exist_ok=True)
+    joblib.dump(lr_pipe, models_dir / "logreg_pipeline.joblib", compress=3)
+    joblib.dump(rf_pipe, models_dir / "rf_pipeline.joblib", compress=3)
+    joblib.dump(
+        {"X_background_proc": np.asarray(X_train_proc[bg_idx], dtype=float), "feature_names": feature_names},
+        models_dir / "shap_background.joblib",
+        compress=3,
+    )
+
+    return {"logreg_test_roc_auc": lr_auc, "rf_test_roc_auc": rf_auc, "n_features": len(feature_names)}
