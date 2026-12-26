@@ -210,7 +210,7 @@ def _fit_models_in_memory() -> Tuple[Pipeline, Pipeline, np.ndarray, List[str]]:
         "random_state": RANDOM_STATE,
     }
     l1_val = hp_lr.get("l1_ratio", 0.0)
-    if lr_sig["penalty"].default == "deprecated":
+    if "penalty" not in lr_sig or lr_sig["penalty"].default == "deprecated":
         lr_kwargs["l1_ratio"] = l1_val
     else:
         if l1_val == 0.0:
