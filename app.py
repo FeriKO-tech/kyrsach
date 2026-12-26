@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import inspect
 import json
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
@@ -18,15 +19,21 @@ import numpy as np
 import pandas as pd
 import shap
 import streamlit as st
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
 
 from src.data_loader import (
+    CATEGORICAL_FEATURES,
     CONTRACT_LABELS_UA,
     INTERNET_LABELS_UA,
+    NUMERIC_FEATURES,
     PAYMENT_LABELS_UA,
     get_feature_label_ua,
     load_and_clean_data,
 )
-from src.modeling import export_models_from_metrics
+from src.modeling import RANDOM_STATE, build_preprocessor
 
 # ---------------------------------------------------------------------------
 # Paths & Palette (unified with presentation and 300 DPI Matplotlib figures)
@@ -174,18 +181,82 @@ def load_html_report() -> bytes:
     return HTML_REPORT_PATH.read_bytes() if HTML_REPORT_PATH.exists() else b""
 
 
+def _fit_models_in_memory() -> Tuple[Pipeline, Pipeline, np.ndarray, List[str]]:
+    """
+    Cross-platform fallback (e.g. Linux Streamlit Cloud when Windows-pickled Tree cannot unpickle):
+    fits the exact tuned pipelines from metrics_summary.json in memory (~1-2s, no disk writes).
+    """
+    metrics = json.loads(METRICS_PATH.read_text(encoding="utf-8"))
+    hp_lr = dict(metrics["modeling"]["hyperparameters"]["logistic_regression"]["best_params"])
+    hp_rf = dict(metrics["modeling"]["hyperparameters"]["random_forest"]["best_params"])
+
+    df = pd.read_csv(DATA_CLEAN_PATH)
+    feature_cols = NUMERIC_FEATURES + CATEGORICAL_FEATURES
+    X = df[feature_cols].copy()
+    y = df["Churn"].astype(int)
+
+    X_train, _, y_train, _ = train_test_split(
+        X, y, test_size=0.20, stratify=y, random_state=RANDOM_STATE
+    )
+
+    # Handle sklearn <1.8 vs >=1.8 LogisticRegression penalty/l1_ratio API cleanly
+    lr_sig = inspect.signature(LogisticRegression.__init__).parameters
+    lr_kwargs: Dict[str, Any] = {
+        "C": hp_lr.get("C", 10.0),
+        "class_weight": hp_lr.get("class_weight", None),
+        "solver": "saga",
+        "max_iter": 3000,
+        "tol": 1e-4,
+        "random_state": RANDOM_STATE,
+    }
+    l1_val = hp_lr.get("l1_ratio", 0.0)
+    if lr_sig["penalty"].default == "deprecated":
+        lr_kwargs["l1_ratio"] = l1_val
+    else:
+        if l1_val == 0.0:
+            lr_kwargs["penalty"] = "l2"
+        elif l1_val == 1.0:
+            lr_kwargs["penalty"] = "l1"
+        else:
+            lr_kwargs["penalty"] = "elasticnet"
+            lr_kwargs["l1_ratio"] = l1_val
+
+    lr_pipe = Pipeline(
+        steps=[("preprocessor", build_preprocessor()), ("model", LogisticRegression(**lr_kwargs))]
+    )
+    rf_pipe = Pipeline(
+        steps=[
+            ("preprocessor", build_preprocessor()),
+            ("model", RandomForestClassifier(random_state=RANDOM_STATE, n_jobs=-1, **hp_rf)),
+        ]
+    )
+
+    lr_pipe.fit(X_train, y_train)
+    rf_pipe.fit(X_train, y_train)
+
+    feature_names = list(lr_pipe.named_steps["preprocessor"].get_feature_names_out())
+    X_train_proc = np.asarray(lr_pipe.named_steps["preprocessor"].transform(X_train), dtype=float)
+    rng_bg = np.random.default_rng(RANDOM_STATE)
+    bg_idx = rng_bg.choice(len(X_train_proc), size=min(300, len(X_train_proc)), replace=False)
+    X_bg = np.asarray(X_train_proc[bg_idx], dtype=float)
+    return lr_pipe, rf_pipe, X_bg, feature_names
+
+
 @st.cache_resource(show_spinner="Завантаження навчених моделей та SHAP Explainer...")
 def load_models_and_explainers() -> Dict[str, Any]:
-    if not (LR_MODEL_PATH.exists() and RF_MODEL_PATH.exists() and SHAP_BG_PATH.exists()):
-        X, y, _, _ = load_and_clean_data()
-        export_models_from_metrics(X, y, METRICS_PATH, MODELS_DIR)
-
-    lr_pipe = joblib.load(LR_MODEL_PATH)
-    rf_pipe = joblib.load(RF_MODEL_PATH)
-    bg_payload = joblib.load(SHAP_BG_PATH)
-
-    X_bg = np.asarray(bg_payload["X_background_proc"], dtype=float)
-    feature_names: List[str] = list(bg_payload["feature_names"])
+    lr_pipe = rf_pipe = X_bg = feature_names = None
+    if LR_MODEL_PATH.exists() and RF_MODEL_PATH.exists() and SHAP_BG_PATH.exists():
+        try:
+            lr_pipe = joblib.load(LR_MODEL_PATH)
+            rf_pipe = joblib.load(RF_MODEL_PATH)
+            bg_payload = joblib.load(SHAP_BG_PATH)
+            X_bg = np.asarray(bg_payload["X_background_proc"], dtype=float)
+            feature_names = list(bg_payload["feature_names"])
+        except Exception:
+            # Windows-pickled sklearn Tree cannot unpickle on 64-bit Linux -> refit cleanly in memory
+            lr_pipe, rf_pipe, X_bg, feature_names = _fit_models_in_memory()
+    else:
+        lr_pipe, rf_pipe, X_bg, feature_names = _fit_models_in_memory()
 
     lr_model = lr_pipe.named_steps["model"]
     rf_model = rf_pipe.named_steps["model"]
